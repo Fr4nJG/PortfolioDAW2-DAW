@@ -57,14 +57,8 @@ sudo journalctl -u tomcat10 -f
 
 En Windows se consulta `logs\catalina.AAAA-MM-DD.log`. Deben aparecer mensajes como `Deploying web application archive` y `Deployment of web application archive ... has finished`.
 
-<!-- Guarda tu captura como capturas/log.png y quita estas marcas de comentario
-![Registro del despliegue](capturas/log.png)
--->
-
 ## 4. Acceso a la aplicación
 
 Se abre en el navegador: <http://localhost:8080/hello/>
 
-<!-- Guarda tu captura como capturas/hello.png y quita estas marcas de comentario
-![Aplicación Hello World en el navegador](capturas/hello.png)
--->
+![Aplicación navegador y registro ](despliegueSimple.png)
