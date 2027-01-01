@@ -11,7 +11,7 @@ Los cuatro archivos están en la carpeta `conf` de Tomcat (`CATALINA_BASE/conf`)
 
 Para comprobarlo en Linux se usa `ls /etc/tomcat10`, y en Windows `dir` dentro de la carpeta `conf`.
 
-![Imagen con los archivos](capturas/archivosClave.png)
+![Imagen con los archivos](archivosClave.png)
 
 ## 2. Función de cada archivo
 
