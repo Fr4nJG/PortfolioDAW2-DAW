@@ -1,21 +1,4 @@
-# Integración de Tomcat con el servidor web Apache
- 
-## 1. Objetivo
- 
-Publicar a través de Apache (puerto 80) una aplicación que se ejecuta en Tomcat, usando un conector AJP con `mod_proxy_ajp`.
- 
-```mermaid
-flowchart LR
-    A[Navegador] -->|HTTP :80| B[Apache]
-    B -->|AJP :8009| C[Tomcat]
-    C --> D[Aplicación holamundo]
-```
- 
-**Entorno:** Ubuntu 24.04, Apache 2.4, Tomcat 10.1.
- 
-> Las rutas corresponden a Tomcat instalado con `apt`. Si se ha instalado desde el `.tar.gz`, `server.xml` está en `<carpeta_tomcat>/conf/` y las aplicaciones en `<carpeta_tomcat>/webapps/`.
- 
-## 2. Instalación de Apache y Tomcat
+## 1. Instalación de Apache y Tomcat
  
 ```bash
 sudo apt update
@@ -30,11 +13,10 @@ apache2 -v
 systemctl status apache2 tomcat10
 ```
  
-**Captura 1:** terminal con `systemctl status apache2 tomcat10`, con ambos servicios en *active (running)*.
  
-![Estado de los servicios](capturas/01-servicios.png)
+![](capturas/captura1.png)
  
-## 3. Aplicación de prueba
+## 2. Aplicación de prueba
  
 Si ya existe una aplicación desplegada, se puede usar esa cambiando `holamundo` por su nombre en los pasos siguientes.
  
@@ -53,11 +35,10 @@ Contenido de `index.jsp`:
  
 Acceso directo a Tomcat: `http://localhost:8080/holamundo/`
  
-**Captura 2:** navegador en `http://localhost:8080/holamundo/` mostrando «Hola Mundo desde Tomcat».
  
-![Acceso directo a Tomcat](capturas/02-tomcat-8080.png)
+![](capturas/captura2.png)
  
-## 4. Configuración del conector AJP en Tomcat
+## 3. Configuración del conector AJP en Tomcat
  
 ```bash
 sudo nano /etc/tomcat10/server.xml
@@ -83,7 +64,7 @@ Se reinicia Tomcat:
 sudo systemctl restart tomcat10
 ```
  
-## 5. Configuración del reverse proxy en Apache
+## 4. Configuración del reverse proxy en Apache
  
 Activar los módulos:
  
@@ -121,11 +102,10 @@ sudo apache2ctl configtest
 sudo systemctl restart apache2
 ```
  
-**Captura 3:** terminal con `sudo apache2ctl configtest` mostrando *Syntax OK*.
  
-![Resultado de configtest](capturas/03-configtest.png)
+![](capturas/captura3.png)
  
-## 6. Verificación
+## 5. Verificación
  
 ```bash
 curl -i http://localhost/holamundo/
@@ -133,9 +113,8 @@ curl -i http://localhost/holamundo/
  
 La respuesta debe ser `200`, con la cabecera `Server: Apache` y el contenido generado por Tomcat. Así se comprueba que la petición pasa por Apache.
  
-**Captura 4:** navegador en `http://localhost/holamundo/` (sin `:8080`) mostrando «Hola Mundo desde Tomcat».
  
-![Acceso a través de Apache](capturas/04-apache-80.png)
+![Acceso a través de Apache](capturas/captura4.png)
  
 Registro de accesos:
  
@@ -143,11 +122,10 @@ Registro de accesos:
 sudo tail /var/log/apache2/tomcat_access.log
 ```
  
-**Captura 5:** terminal con `sudo tail /var/log/apache2/tomcat_access.log`, donde aparezca `GET /holamundo/` con código `200`.
  
-![Log de Apache](capturas/05-log.png)
+![Log de Apache](capturas/captura5.png)
  
-## 7. Alternativa: reverse proxy por HTTP
+## 6. Alternativa: reverse proxy por HTTP
  
 En lugar de AJP se puede reenviar al puerto 8080:
  
@@ -161,17 +139,3 @@ ProxyPassReverse /holamundo http://127.0.0.1:8080/holamundo
 ```
  
 Después se reinicia Apache. No hace falta modificar `server.xml`.
- 
-## 8. Posibles errores
- 
-| Síntoma | Causa probable | Solución |
-|---|---|---|
-| `503 Service Unavailable` | Tomcat parado o conector AJP inactivo | `systemctl status tomcat10` y `sudo ss -ltnp` |
-| `403 Forbidden` con AJP | El `secret` no coincide | Revisar `server.xml` y `tomcat.conf` |
-| `404 Not Found` | Ruta de la aplicación incorrecta | Revisar la carpeta en `webapps` |
-| Tomcat no arranca | Error en `server.xml` | `sudo journalctl -u tomcat10` |
- 
-## 9. Conclusión
- 
-Apache recibe las peticiones en el puerto 80 y las reenvía a Tomcat, que ejecuta la aplicación Java. El usuario no necesita conocer el puerto interno de Tomcat.
- 
